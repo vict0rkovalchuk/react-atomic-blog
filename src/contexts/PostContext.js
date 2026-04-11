@@ -1,4 +1,4 @@
-import { createContext, useContext, useState } from "react";
+import { createContext, useCallback, useContext, useMemo, useState } from "react";
 import { faker } from "@faker-js/faker";
 
 const PostContext = createContext();
@@ -26,22 +26,26 @@ function PostProvider ({ children }) {
         )
       : posts;
 
-  function handleAddPost(post) {
+  const handleAddPost = useCallback(function handleAddPost(post) {
     setPosts((posts) => [post, ...posts]);
-  }
+  }, []);
 
-  function handleClearPosts() {
+  const handleClearPosts = useCallback(function handleClearPosts() {
     setPosts([]);
-  }
+  }, []);
 
-  return (
-    <PostContext.Provider value={{
+  const value = useMemo(function () {
+    return {
       posts: searchedPosts,
       onAddPost: handleAddPost,
       onClearPosts: handleClearPosts,
       searchQuery,
       setSearchQuery
-    }}>
+    }
+  }, [searchedPosts, handleAddPost, handleClearPosts, searchQuery]);
+
+  return (
+    <PostContext.Provider value={value}>
       {children}
     </PostContext.Provider>
   )
